@@ -102,6 +102,6 @@ Each pick-and-place sends four frames (move, grip, move, release).
 - [x] State machine cycles 0 → 1 → 2 → 3
 - [x] Feedback at each phase with status and distance in mm
 - [x] `success = true` when the sequence completes
-- [x] CLI goal → arm moves in Gazebo (serial bridge tested in dry run)
+- [x] CLI goal → arm moves in Gazebo (serial bridge tested in dry run) — Demo video: [`Lab2&3.mp4`](Lab2%263.mp4)
 - [x] (Bonus) DH parameters and IK derivation: [docs/kinematics.md](docs/kinematics.md)
 - [ ] (Bonus) MoveIt 2
