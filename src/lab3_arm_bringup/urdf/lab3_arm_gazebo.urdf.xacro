@@ -1,0 +1,51 @@
+<?xml version="1.0"?>
+<!--
+  lab3_arm for Gazebo: the robot from lab3_arm_description plus its ros2_control interface.
+  gz_ros2_control loads the controller_manager inside Gazebo; arm_controller (joint_trajectory_controller) then listens
+  on /arm_controller/joint_trajectory and joint_state_broadcaster publishes /joint_states for RViz2.
+  Works on Humble (Gazebo Fortress) and Jazzy (Gazebo Harmonic): only the mimic-joint syntax differs.
+-->
+<robot name="lab3_arm" xmlns:xacro="http://www.ros.org/wiki/xacro">
+
+  <xacro:arg name="controllers_file" default="$(find lab3_arm_bringup)/config/controllers.yaml"/>
+  <xacro:property name="ros_distro" value="$(env ROS_DISTRO)"/>
+
+  <xacro:include filename="$(find lab3_arm_description)/urdf/lab3_arm.urdf.xacro"/>
+
+  <xacro:macro name="position_joint" params="name">
+    <joint name="${name}">
+      <command_interface name="position"/>
+      <state_interface name="position"><param name="initial_value">0.0</param></state_interface>
+      <state_interface name="velocity"/>
+    </joint>
+  </xacro:macro>
+
+  <ros2_control name="GazeboSystem" type="system">
+    <hardware>
+      <plugin>gz_ros2_control/GazeboSimSystem</plugin>
+    </hardware>
+    <xacro:position_joint name="joint1"/>
+    <xacro:position_joint name="joint2"/>
+    <xacro:position_joint name="joint3"/>
+    <xacro:position_joint name="joint4"/>
+    <xacro:position_joint name="gripper_joint"/>
+    <!-- Left finger copies gripper_joint. Jazzy reads the <mimic> tag of the URDF joint itself
+         and forbids command_interface on activated mimic joints; Humble needs both parameters and command_interface. -->
+    <joint name="gripper_joint_mimic">
+      <xacro:if value="${ros_distro == 'humble'}">
+        <param name="mimic">gripper_joint</param>
+        <param name="multiplier">1</param>
+        <command_interface name="position"/>
+      </xacro:if>
+      <state_interface name="position"/>
+      <state_interface name="velocity"/>
+    </joint>
+  </ros2_control>
+
+  <gazebo>
+    <plugin filename="gz_ros2_control-system" name="gz_ros2_control::GazeboSimROS2ControlPlugin">
+      <parameters>$(arg controllers_file)</parameters>
+    </plugin>
+  </gazebo>
+
+</robot>

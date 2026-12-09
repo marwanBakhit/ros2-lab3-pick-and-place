@@ -1,0 +1,33 @@
+controller_manager:
+  ros__parameters:
+    update_rate: 100  # Hz
+    use_sim_time: true
+
+    joint_state_broadcaster:
+      type: joint_state_broadcaster/JointStateBroadcaster
+
+    arm_controller:
+      type: joint_trajectory_controller/JointTrajectoryController
+
+arm_controller:
+  ros__parameters:
+    # The gripper is in the same controller so one topic, /arm_controller/joint_trajectory, drives everything
+    # (Gazebo, RViz2 and the hardware bridge).
+    joints:
+      - joint1
+      - joint2
+      - joint3
+      - joint4
+      - gripper_joint
+    command_interfaces:
+      - position
+    state_interfaces:
+      - position
+      - velocity
+    # A message may name only some joints (e.g. just joint1 and joint2); the others hold their position.
+    allow_partial_joints_goal: true
+    state_publish_rate: 50.0
+    action_monitor_rate: 20.0
+    constraints:
+      stopped_velocity_tolerance: 0.0  # servos: do not abort a goal because the arm is still settling
+      goal_time: 0.0
